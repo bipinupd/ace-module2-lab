@@ -58,6 +58,13 @@ export function getUserProfile () {
         if (!code) {
           throw new Error('Username is null')
         }
+        const isStringLiteral = /^'([^'\\]|\\.)*'$/s.test(code) ||
+                                /^"([^"\\]|\\.)*"$/s.test(code) ||
+                                (/^`([^`\\]|\\.)*`$/s.test(code) && !code.includes('${'))
+        const isSafeMath = /^[0-9.+\-*/%()\s]+$/.test(code)
+        if (!isStringLiteral && !isSafeMath) {
+          throw new Error('Unsafe or invalid expression')
+        }
         username = eval(code) // eslint-disable-line no-eval
       } catch (err) {
         username = '\\' + username
